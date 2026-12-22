@@ -1,0 +1,22 @@
+Perkenalan tiap anggota -Done
+
+Pemilihan PJ/ Ketua kelompok : Arief Rachman Apriansyah -Done 
+
+Pemilihan topik beserta alasannya Sistem Perekrutan Cerdas Terintegrasi (AI CV Sorter & Auto-Scheduler) Pengembangan Fungsionalitas & Arsitektur 20+ Node -Done
+
+Pembagian jobdesk :
+ 1. PJ Drive Kelompok (Pembuatan + Pengelolaan Folder dan File di Akun Drive Kelompok, manajemen lokasi penyimpanan agara tersusun dan tertata rapih) 
+ 2. PJ Publikasi Kelompok (Pembuatan +  Pengelolaan urusan publikasi Kelompok, Mempublikasi/Memposting kegiatan di Platform tertentu YT & IG, Progres, dan Hasil Project ke Akun Media Kelompok)  
+ 3. PJ Laporan (Pembuatan Laporan Final Project; Penjelasan workflow + keaktifan seluruh anggota, Pembuatan Slide Presentasi)
+ 4. PJ Workflow (Pembuatan + Pengujian eksekusi + Maintenance seluruh workflow)
+ 5. PJ Admin Kelompok (Mengurus Jadwal Meet Kelompok, Reminder Grup via Grup dan Personal via Private Chat, Notulasi/Pencatatan seluruh hasil Meet, Mencatat progress Mingguan Final Project, Mengupdate Time Schedule Kelompok)
+
+Kesepakatan kebiasaan atau peraturan umum di kelompok ini
+- Meet Rutin dilakukan 2 kali dalam seminggu 
+(Selasa Pagi jam 09.00, dan Sabtu Pagi 09.00)
+
+- Komunikatif antar sesama anggota ( Jika ada kendala, masalah, dll yang berkaitan dengan kinerja dan keberlangusngan project bisa di informasikan kepada yang lain)
+
+- Toleransi Telat Meet 15 Menit Paling Lama
+
+- Jangan sungkan untuk memberikan Opini, Saran, dan Masukan untuk Keberlangsungan Final Project

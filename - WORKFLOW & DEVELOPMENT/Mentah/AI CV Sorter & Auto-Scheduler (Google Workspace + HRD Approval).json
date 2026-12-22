@@ -1,0 +1,2049 @@
+{
+  "name": "AI CV Sorter & Auto-Scheduler (Google Workspace + HRD Approval)",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Job Application & Internship Portal",
+        "formDescription": "Silakan isi data diri, pilih jalur (Full-Time / Magang), dan unggah CV Anda (PDF).",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Nama Lengkap",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Email",
+              "fieldType": "email",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Jalur Pendaftaran",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Full-Time"
+                  },
+                  {
+                    "option": "Magang"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Divisi",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Engineering"
+                  },
+                  {
+                    "option": "Marketing"
+                  },
+                  {
+                    "option": "Finance"
+                  },
+                  {
+                    "option": "Human Resources"
+                  },
+                  {
+                    "option": "Operations"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "CV (PDF)",
+              "fieldType": "file",
+              "multipleFiles": false,
+              "acceptFileTypes": ".pdf",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "2c0d4bbb-bd64-44b1-a3ba-ee18f25c5fc0",
+      "name": "Form Trigger (Candidate Submission)",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        32,
+        432
+      ],
+      "webhookId": "a1476e1f-c446-4b4d-8ded-dbe881f5304a"
+    },
+    {
+      "parameters": {
+        "inputDataFieldName": "={{ Object.keys($binary)[0] }}",
+        "name": "={{ Object.values($binary)[0].fileName }}",
+        "driveId": {
+          "__rl": true,
+          "value": "My Drive",
+          "mode": "list",
+          "cachedResultName": "My Drive",
+          "cachedResultUrl": "https://drive.google.com/drive/my-drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "1HXhIKor59znwHMBpUeX7h7_f-W5mSaOr",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "id": "ddaa7618-c41d-4f24-b0ae-c2b60430e59a",
+      "name": "Google Drive (Save Uploaded CV)",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        256,
+        336
+      ],
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "VeEQLPfwAqGXS1Yi",
+          "name": "Google Drive account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "binaryPropertyName": "={{ Object.keys($binary)[0] }}",
+        "options": {}
+      },
+      "id": "cdc1d42e-68e4-4f14-974d-e420420a6d71",
+      "name": "Extract from File (PDF Text)",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        256,
+        528
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "id": "58d5ecbe-9716-4110-b39c-a6415aee3080",
+      "name": "Merge (CV File + Text)",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        480,
+        432
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// === KONFIGURASI (ubah sesuai kebutuhan) ===\nconst HRD_EMAIL = 'ai03fp2026@gmail.com';\nconst COMPANY_NAME = 'PAUL JAYA GROUP';\n\nconst form = $('Form Trigger (Candidate Submission)').first().json;\nconst m = $input.first().json;\nconst cvText = String(m.text || '').trim();\nif (!cvText) throw new Error('Teks CV kosong. Pastikan PDF bukan hasil scan/gambar.');\nreturn [{ json: {\n  name: form['Nama Lengkap'],\n  email: form['Email'],\n  track: form['Jalur Pendaftaran'],\n  division: form['Divisi'],\n  cvText: cvText.slice(0, 15000),\n  cvLink: m.id ? `https://drive.google.com/file/d/${m.id}/view` : '',\n  hrdEmail: HRD_EMAIL,\n  companyName: COMPANY_NAME,\n  applicantId: 'APL-' + Date.now() + '-' + Math.floor(Math.random() * 1000),\n  submittedAt: new Date().toISOString()\n} }];"
+      },
+      "id": "e07b533f-aa91-4e65-aefc-f7369502b578",
+      "name": "Code (Prepare Applicant Data)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        704,
+        432
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1vBDm1Sl7Ehv_qNQpkWRkXOKK7u1VAe6iJcRv974TvZU",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 2033746094,
+          "mode": "list",
+          "cachedResultName": "Divisi_Kuota",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1vBDm1Sl7Ehv_qNQpkWRkXOKK7u1VAe6iJcRv974TvZU/edit#gid=2033746094"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Divisi",
+              "lookupValue": "={{ $json.division }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "703d6c1e-b5b9-4de8-9ce2-03a87e73b4f0",
+      "name": "Google Sheets (Check Quota & Headcount)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        928,
+        432
+      ],
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "pJ6MlMQS9ne9SO4O",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const a = $('Code (Prepare Applicant Data)').first().json;\nconst rows = $input.all().map(i => i.json).filter(r => r && Object.keys(r).length);\nconst f = rows.length ? (rows[0].fields || rows[0]) : null;\nlet quotaAvailable = true;\nlet kuota = null;\nlet terisi = null;\nif (f) {\n  kuota = Number(f.Kuota);\n  terisi = Number(f.Terisi || 0);\n  if (!Number.isNaN(kuota)) quotaAvailable = terisi < kuota;\n}\nreturn [{ json: { ...a, quotaAvailable, kuota, terisi } }];"
+      },
+      "id": "d3f92898-49bf-47d4-a723-d1ce51888ac9",
+      "name": "Code (Evaluate Quota)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1152,
+        432
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c1000000-0000-4000-8000-000000000001",
+              "leftValue": "={{ $json.quotaAvailable }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "d378c4de-6e8c-4a8c-8292-2736272416d8",
+      "name": "IF Quota Available",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1376,
+        432
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.email }}",
+        "subject": "Update Pendaftaran - Kuota Divisi Penuh",
+        "emailType": "text",
+        "message": "=Halo {{ $json.name }},\n\nTerima kasih telah mendaftar di divisi {{ $json.division }}. Saat ini kuota untuk divisi tersebut sudah terpenuhi sehingga lamaran Anda belum dapat kami proses. Kami akan menghubungi Anda jika ada pembukaan posisi baru.\n\nSalam,\nTim Rekrutmen",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "1b450a7d-d59e-44ea-b5e4-43cdd019a404",
+      "name": "Gmail (Quota Full Notice)",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1600,
+        528
+      ],
+      "webhookId": "d05afcde-a711-4a13-885d-644234102f2e",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "V2QczSZgR4o6A0W8",
+          "name": "Gmail account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "=1vBDm1Sl7Ehv_qNQpkWRkXOKK7u1VAe6iJcRv974TvZU",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 147935822,
+          "mode": "list",
+          "cachedResultName": "Job_Description",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1vBDm1Sl7Ehv_qNQpkWRkXOKK7u1VAe6iJcRv974TvZU/edit#gid=147935822"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "=Divisi",
+              "lookupValue": "={{ $json.division }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "5000140c-d0e5-4086-8362-5005447a6801",
+      "name": "Google Sheets (Get Job Description)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1600,
+        288
+      ],
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "pJ6MlMQS9ne9SO4O",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const a = $('Code (Evaluate Quota)').first().json;\nconst items = $input.all().map(i => i.json).filter(o => o && Object.keys(o).length);\nconst jd = items.length\n  ? Object.entries(items[0]).filter(([k, v]) => typeof v === 'string' && v.trim() && !/^(id|url|public_url)$/i.test(k)).map(([k, v]) => `${k}: ${v}`).join('\\n')\n  : 'Deskripsi pekerjaan tidak ditemukan. Evaluasi berdasarkan divisi dan jalur pendaftaran saja.';\nreturn [{ json: { ...a, jobDescription: jd } }];"
+      },
+      "id": "e71fb9e7-ec9f-4011-aeb5-9b566384a6d8",
+      "name": "Code (Build Evaluation Context)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1824,
+        288
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Job Description:\n{{ $json.jobDescription }}\n\nJalur pendaftaran: {{ $json.track }}\nDivisi: {{ $json.division }}\n\nIsi CV pelamar:\n{{ $json.cvText }}",
+        "options": {
+          "systemMessage": "Anda adalah HR AI Recruiter profesional. Evaluasi CV pelamar berdasarkan kriteria Job Description. Balas HANYA dengan JSON valid tanpa teks lain dan tanpa markdown, dengan key: score (angka 0-100), track (Full-Time atau Magang), summary (string, Bahasa Indonesia), strengths (string, Bahasa Indonesia), weaknesses (string, Bahasa Indonesia, berisi kekurangan atau hal yang perlu diklarifikasi), hiring_recommendation (tepat salah satu: YES, NO, atau MAYBE)."
+        }
+      },
+      "id": "6ace905d-3395-446b-8c38-34f23b49e809",
+      "name": "AI Agent (Gemini CV Evaluator)",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        2048,
+        288
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
+        "options": {}
+      },
+      "id": "60d05694-7fee-4006-b43a-62eb4f575f19",
+      "name": "Google Gemini Chat Model (Evaluator)",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        2128,
+        528
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "q654RzGQPRNxvqrg",
+          "name": "Google Gemini(PaLM) Api account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const ctx = $('Code (Build Evaluation Context)').first().json;\nconst raw = String($input.first().json.output || $input.first().json.text || '');\nconst match = raw.match(/\\{[\\s\\S]*\\}/);\nif (!match) throw new Error('Output Gemini bukan JSON valid: ' + raw.slice(0, 200));\nconst p = JSON.parse(match[0]);\nconst score = Number(p.score);\nif (Number.isNaN(score)) throw new Error('Skor dari Gemini tidak valid');\nconst toText = (v) => Array.isArray(v) ? v.join('; ') : String(v || '');\nconst finalScore = Math.max(0, Math.min(100, Math.round(score)));\nlet rec = String(p.hiring_recommendation || '').toUpperCase().trim();\nif (!['YES', 'NO', 'MAYBE'].includes(rec)) rec = finalScore >= 75 ? 'YES' : (finalScore >= 50 ? 'MAYBE' : 'NO');\nreturn [{ json: { ...ctx, score: finalScore, aiTrack: p.track || ctx.track, summary: String(p.summary || ''), strengths: toText(p.strengths), weaknesses: toText(p.weaknesses), aiRecommendation: rec } }];"
+      },
+      "id": "9cb98cfa-c16f-4c8a-ac74-49fc1fda123a",
+      "name": "Code (Parse JSON Score & Track)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2400,
+        288
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Pelamar: {{ $json.name }}\nJalur: {{ $json.track }}\nDivisi: {{ $json.division }}\nRingkasan evaluasi: {{ $json.summary }}\n\nIsi CV:\n{{ $json.cvText }}",
+        "options": {
+          "systemMessage": "Buatkan 3 pertanyaan teknis wawancara mendalam dalam Bahasa Indonesia berdasarkan CV dan jalur pelamar (Full-Time atau Magang). Tulis sebagai daftar bernomor 1-3, tanpa pembuka atau penutup."
+        }
+      },
+      "id": "a060b17f-5e72-45de-b759-d4002ac52c0d",
+      "name": "AI Agent (Gemini Q&A Generator)",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        2624,
+        288
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
+        "options": {}
+      },
+      "id": "116df270-b898-45b2-b25d-667312adb0f8",
+      "name": "Google Gemini Chat Model (Q&A)",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        2704,
+        528
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "q654RzGQPRNxvqrg",
+          "name": "Google Gemini(PaLM) Api account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const base = $('Code (Parse JSON Score & Track)').first().json;\nconst q = String($input.first().json.output || '');\nreturn [{ json: { ...base, interviewQuestions: q } }];"
+      },
+      "id": "73f114f2-8c45-4296-9cad-b25577e7eb9e",
+      "name": "Code (Compile Applicant Record)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2976,
+        288
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1vBDm1Sl7Ehv_qNQpkWRkXOKK7u1VAe6iJcRv974TvZU",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1772814684,
+          "mode": "list",
+          "cachedResultName": "Pelamar",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1vBDm1Sl7Ehv_qNQpkWRkXOKK7u1VAe6iJcRv974TvZU/edit#gid=1772814684"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "ID Pelamar": "={{ $json.applicantId }}",
+            "Tanggal Daftar": "={{ $json.submittedAt }}",
+            "Nama": "={{ $json.name }}",
+            "Email": "={{ $json.email }}",
+            "Divisi": "={{ $json.division }}",
+            "Jalur": "={{ $json.track }}",
+            "Skor": "={{ $json.score }}",
+            "Ringkasan": "={{ $json.summary }}",
+            "Kekuatan": "={{ $json.strengths }}",
+            "Pertanyaan Wawancara": "={{ $json.interviewQuestions }}",
+            "Link CV": "={{ $json.cvLink }}",
+            "Status": "Menunggu Review HRD",
+            "Rekomendasi AI": "={{ $json.aiRecommendation }}",
+            "Kekurangan": "={{ $json.weaknesses }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "ID Pelamar",
+              "displayName": "ID Pelamar",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Tanggal Daftar",
+              "displayName": "Tanggal Daftar",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Nama",
+              "displayName": "Nama",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Divisi",
+              "displayName": "Divisi",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Jalur",
+              "displayName": "Jalur",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Skor",
+              "displayName": "Skor",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Rekomendasi AI",
+              "displayName": "Rekomendasi AI",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Ringkasan",
+              "displayName": "Ringkasan",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Kekuatan",
+              "displayName": "Kekuatan",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Kekurangan",
+              "displayName": "Kekurangan",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Pertanyaan Wawancara",
+              "displayName": "Pertanyaan Wawancara",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Link CV",
+              "displayName": "Link CV",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Keputusan HRD",
+              "displayName": "Keputusan HRD",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Tanggal Keputusan",
+              "displayName": "Tanggal Keputusan",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Jadwal Interview",
+              "displayName": "Jadwal Interview",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "4d613888-440e-4ee8-bb00-ce71f66d872b",
+      "name": "Google Sheets (Save Applicant Master)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        3200,
+        288
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "pJ6MlMQS9ne9SO4O",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Google Sheets tidak punya record ID otomatis, jadi pakai applicantId buatan sendiri.\nconst base = $('Code (Compile Applicant Record)').first().json;\nreturn [{ json: { ...base, recordId: base.applicantId } }];"
+      },
+      "id": "43873438-7db6-490d-815e-75e905a92bdb",
+      "name": "Code (Attach Record ID)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3424,
+        288
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c1000000-0000-4000-8000-000000000003",
+              "leftValue": "={{ $json.score }}",
+              "rightValue": 90,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "6aee8855-2b55-4276-9916-74b06d21e66c",
+      "name": "IF Top Tier Candidate",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3648,
+        96
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "7391328305",
+        "text": "=🚨 <b>Kandidat Top Tier Ditemukan!</b>\nNama: {{ $json.name }}\nSkor: {{ $json.score }}\nJalur: {{ $json.track }}\nDivisi: {{ $json.division }}\nCV: {{ $json.cvLink }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "id": "d7e969c3-682e-40f9-bf1a-1c97377fce69",
+      "name": "Telegram (Top Tier Alert)",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        3872,
+        96
+      ],
+      "webhookId": "97e863e4-cb17-4380-9686-2acb95050b2b",
+      "credentials": {
+        "telegramApi": {
+          "id": "5kOHwNeo8Zu0OttH",
+          "name": "Telegram account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const WIB = 7 * 3600000;\nconst nowWib = new Date(Date.now() + WIB);\nconst slots = [];\nfor (let d = 1; d <= 14 && slots.length < 12; d++) {\n  const day = new Date(Date.UTC(nowWib.getUTCFullYear(), nowWib.getUTCMonth(), nowWib.getUTCDate() + d));\n  const dow = day.getUTCDay();\n  if (dow === 0 || dow === 6) continue;\n  for (const h of [10, 14]) {\n    const start = new Date(day.getTime() + h * 3600000 - WIB);\n    slots.push({ start: start.toISOString(), end: new Date(start.getTime() + 3600000).toISOString() });\n  }\n}\nreturn [{ json: { slots, timeMin: slots[0].start, timeMax: slots[slots.length - 1].end } }];"
+      },
+      "id": "66a8dded-3514-4013-8d3e-f97e383aafdf",
+      "name": "Code (Build Slot Window)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4768,
+        192
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "calendar": {
+          "__rl": true,
+          "value": "ai03fp2026@gmail.com",
+          "mode": "list",
+          "cachedResultName": "ai03fp2026@gmail.com"
+        },
+        "returnAll": true,
+        "options": {
+          "timeMin": "={{ $json.timeMin }}",
+          "timeMax": "={{ $json.timeMax }}",
+          "singleEvents": true,
+          "orderBy": "startTime"
+        }
+      },
+      "id": "2b6d81ea-d860-4f12-a4dc-110e989422df",
+      "name": "Google Calendar (Check Availability)",
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1.2,
+      "position": [
+        4992,
+        192
+      ],
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "ON0TwgORj5Mrcgej",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const cand = $('Code (Attach Record ID)').first().json;\nconst win = $('Code (Build Slot Window)').first().json;\nconst busy = $input.all().map(i => i.json).filter(e => e && e.start).map(e => ({ s: new Date(e.start.dateTime || e.start.date).getTime(), e: new Date(e.end.dateTime || e.end.date).getTime() }));\nconst slot = win.slots.find(sl => { const s = new Date(sl.start).getTime(); const e = new Date(sl.end).getTime(); return !busy.some(b => s < b.e && e > b.s); });\nif (!slot) throw new Error('Tidak ada slot kosong dalam 14 hari ke depan');\nconst label = new Date(slot.start).toLocaleString('id-ID', { timeZone: 'Asia/Jakarta', dateStyle: 'full', timeStyle: 'short' }) + ' WIB';\nreturn [{ json: { ...cand, interviewStart: slot.start, interviewEnd: slot.end, interviewLabel: label } }];"
+      },
+      "id": "c68916ea-ed9c-4b30-b7cb-88899b3e63b2",
+      "name": "Code (Slot Scheduler Logic)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5216,
+        192
+      ]
+    },
+    {
+      "parameters": {
+        "calendar": {
+          "__rl": true,
+          "value": "ai03fp2026@gmail.com",
+          "mode": "list",
+          "cachedResultName": "ai03fp2026@gmail.com"
+        },
+        "start": "={{ $json.interviewStart }}",
+        "end": "={{ $json.interviewEnd }}",
+        "additionalFields": {
+          "conferenceDataUi": {
+            "conferenceDataValues": {
+              "conferenceSolution": "hangoutsMeet"
+            }
+          },
+          "description": "=Kandidat: {{ $json.name }}\nEmail: {{ $json.email }}\nDivisi: {{ $json.division }}\nSkor AI: {{ $json.score }}\nCV: {{ $json.cvLink }}\n\nPertanyaan wawancara:\n{{ $json.interviewQuestions }}",
+          "summary": "=Interview - {{ $json.name }} ({{ $json.track }})"
+        }
+      },
+      "id": "1b41362a-0daf-4c16-8908-7d626ff03ff6",
+      "name": "Google Calendar (Create Event)",
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1.2,
+      "position": [
+        5440,
+        192
+      ],
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "ON0TwgORj5Mrcgej",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Code (Slot Scheduler Logic)').first().json.email }}",
+        "subject": "Undangan Wawancara - Rekrutmen",
+        "message": "=<p>Halo {{ $('Code (Slot Scheduler Logic)').first().json.name }},</p><p>Selamat! Anda lolos ke tahap interview untuk divisi {{ $('Code (Slot Scheduler Logic)').first().json.division }}.</p><p><b>Jadwal:</b> {{ $('Code (Slot Scheduler Logic)').first().json.interviewLabel }}<br><b>Link meeting:</b> {{ $json.hangoutLink || 'Akan diinformasikan kemudian' }}</p><p>Mohon konfirmasi kehadiran dengan membalas email ini.</p><p>Salam,<br>Tim Rekrutmen</p>",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "80b8c8f0-9a90-462e-85f3-d7aa8db393b3",
+      "name": "Gmail (Send Interview Invite)",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        5664,
+        192
+      ],
+      "webhookId": "56e71970-72d3-4466-b45d-b2be05995328",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "V2QczSZgR4o6A0W8",
+          "name": "Gmail account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1vBDm1Sl7Ehv_qNQpkWRkXOKK7u1VAe6iJcRv974TvZU",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Pelamar",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "ID Pelamar": "={{ $('Code (Slot Scheduler Logic)').first().json.recordId }}",
+            "Status": "Interview Scheduled",
+            "Jadwal Interview": "={{ $('Code (Slot Scheduler Logic)').first().json.interviewLabel }}",
+            "Keputusan HRD": "APPROVED",
+            "Tanggal Keputusan": "={{ $now.setZone('Asia/Jakarta').toFormat('dd-MM-yyyy HH:mm') }}"
+          },
+          "matchingColumns": [
+            "ID Pelamar"
+          ],
+          "schema": [
+            {
+              "id": "ID Pelamar",
+              "displayName": "ID Pelamar",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Tanggal Daftar",
+              "displayName": "Tanggal Daftar",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Nama",
+              "displayName": "Nama",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Divisi",
+              "displayName": "Divisi",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Jalur",
+              "displayName": "Jalur",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Skor",
+              "displayName": "Skor",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Rekomendasi AI",
+              "displayName": "Rekomendasi AI",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Ringkasan",
+              "displayName": "Ringkasan",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Kekuatan",
+              "displayName": "Kekuatan",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Kekurangan",
+              "displayName": "Kekurangan",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Pertanyaan Wawancara",
+              "displayName": "Pertanyaan Wawancara",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Link CV",
+              "displayName": "Link CV",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Keputusan HRD",
+              "displayName": "Keputusan HRD",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Tanggal Keputusan",
+              "displayName": "Tanggal Keputusan",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Jadwal Interview",
+              "displayName": "Jadwal Interview",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "7fc41bcf-dde0-484a-81cd-6df5b63aaf40",
+      "name": "Google Sheets (Update Status Interview)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        5888,
+        192
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "pJ6MlMQS9ne9SO4O",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Tulis email penolakan untuk {{ $('Code (Attach Record ID)').first().json.name }} yang melamar jalur {{ $('Code (Attach Record ID)').first().json.track }} di divisi {{ $('Code (Attach Record ID)').first().json.division }}. Jangan sebutkan skor. Konteks internal (jangan dikutip mentah): {{ $('Code (Attach Record ID)').first().json.summary }}. Tulis hanya isi email, tanpa subject.",
+        "options": {
+          "systemMessage": "Buat email penolakan kerja dalam Bahasa Indonesia yang sopan, empatik, dan profesional. Singkat (maksimal 3 paragraf), akhiri dengan 'Tim Rekrutmen'."
+        }
+      },
+      "id": "70fcc7fe-4352-4c92-9b2c-e80b4f5e4fa3",
+      "name": "AI Agent (Draft Rejection)",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        4768,
+        592
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
+        "options": {}
+      },
+      "id": "f1205fec-e470-47d5-9d1a-7c6d8a50b72b",
+      "name": "Google Gemini Chat Model (Rejection)",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        4848,
+        816
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "q654RzGQPRNxvqrg",
+          "name": "Google Gemini(PaLM) Api account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Code (Attach Record ID)').first().json.email }}",
+        "subject": "Update Hasil Seleksi",
+        "emailType": "text",
+        "message": "={{ $json.output }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "5105b166-ea99-4ee8-bcb4-e6354e8b6ea6",
+      "name": "Gmail (Send Rejection Email)",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        5120,
+        592
+      ],
+      "webhookId": "699c0233-ce20-43e7-adc1-cd2035a94659",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "V2QczSZgR4o6A0W8",
+          "name": "Gmail account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1vBDm1Sl7Ehv_qNQpkWRkXOKK7u1VAe6iJcRv974TvZU",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1772814684,
+          "mode": "list",
+          "cachedResultName": "Pelamar",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1vBDm1Sl7Ehv_qNQpkWRkXOKK7u1VAe6iJcRv974TvZU/edit#gid=1772814684"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "ID Pelamar": "={{ $('Code (Attach Record ID)').first().json.recordId }}",
+            "Status": "Rejected",
+            "Keputusan HRD": "REJECTED",
+            "Tanggal Keputusan": "={{ $now.setZone('Asia/Jakarta').toFormat('dd-MM-yyyy HH:mm') }}"
+          },
+          "matchingColumns": [
+            "ID Pelamar"
+          ],
+          "schema": [
+            {
+              "id": "ID Pelamar",
+              "displayName": "ID Pelamar",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Tanggal Daftar",
+              "displayName": "Tanggal Daftar",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Nama",
+              "displayName": "Nama",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Divisi",
+              "displayName": "Divisi",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Jalur",
+              "displayName": "Jalur",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Skor",
+              "displayName": "Skor",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Rekomendasi AI",
+              "displayName": "Rekomendasi AI",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Ringkasan",
+              "displayName": "Ringkasan",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Kekuatan",
+              "displayName": "Kekuatan",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Kekurangan",
+              "displayName": "Kekurangan",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Pertanyaan Wawancara",
+              "displayName": "Pertanyaan Wawancara",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Link CV",
+              "displayName": "Link CV",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Keputusan HRD",
+              "displayName": "Keputusan HRD",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Tanggal Keputusan",
+              "displayName": "Tanggal Keputusan",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Jadwal Interview",
+              "displayName": "Jadwal Interview",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "8b415792-2bc4-47fc-a3fb-467e34a25e60",
+      "name": "Google Sheets (Update Status Rejected)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        5344,
+        592
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "pJ6MlMQS9ne9SO4O",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1vBDm1Sl7Ehv_qNQpkWRkXOKK7u1VAe6iJcRv974TvZU",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Analytics",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Tanggal": "={{ $now.toISO() }}",
+            "Nama": "={{ $('Code (Attach Record ID)').first().json.name }}",
+            "Email": "={{ $('Code (Attach Record ID)').first().json.email }}",
+            "Divisi": "={{ $('Code (Attach Record ID)').first().json.division }}",
+            "Jalur": "={{ $('Code (Attach Record ID)').first().json.track }}",
+            "Skor": "={{ $('Code (Attach Record ID)').first().json.score }}",
+            "Status": "={{ $('Code (Slot Scheduler Logic)').isExecuted ? 'Interview Scheduled' : 'Rejected' }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Tanggal",
+              "displayName": "Tanggal",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Nama",
+              "displayName": "Nama",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Divisi",
+              "displayName": "Divisi",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Jalur",
+              "displayName": "Jalur",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Skor",
+              "displayName": "Skor",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "8569c96f-aebd-4f69-b3c2-e1ae009a5f5a",
+      "name": "Google Sheets (Metrics Analytics)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        6112,
+        400
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "pJ6MlMQS9ne9SO4O",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "id": "fc478af3-2dc9-40df-b3a4-248e686480b4",
+      "name": "Error Trigger Handler",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        32,
+        912
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "7391328305",
+        "text": "=⚠️ <b>Workflow Error</b>\nWorkflow: {{ $json.workflow.name }}\nNode: {{ $json.execution.lastNodeExecuted }}\nPesan: {{ $json.execution.error.message }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "id": "67a9a6d1-c49a-4cf4-8e48-a3c30fe7d84d",
+      "name": "Telegram (Error Alert)",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        256,
+        912
+      ],
+      "webhookId": "01066278-a85e-43c4-81fb-cba57390f215",
+      "credentials": {
+        "telegramApi": {
+          "id": "5kOHwNeo8Zu0OttH",
+          "name": "Telegram account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const c = $('Code (Attach Record ID)').first().json;\nconst esc = (s) => String(s ?? '-').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\nconst br = (s) => esc(s).replace(/\\r?\\n/g, '<br>');\nconst prioritas = c.score >= 75 ? '🔥 Tinggi' : (c.score >= 50 ? '🟡 Menengah' : '🔻 Rendah');\nconst waktu = new Date().toLocaleString('id-ID', { timeZone: 'Asia/Jakarta', dateStyle: 'medium', timeStyle: 'short' }) + ' WIB';\n\nconst telegramMessage =\n`📋 PENGAJUAN CV BARU\n🆔 ID: ${c.applicantId}\n🕒 Waktu: ${waktu}\n👤 ${c.name} (${c.email})\n💼 Divisi: ${c.division} | Jalur: ${c.track}\n📁 CV: ${c.cvLink}\n\n🤖 HASIL ANALISIS AI\nRingkasan: ${c.summary}\nKelebihan: ${c.strengths}\nKekurangan: ${c.weaknesses}\nSkor: ${c.score}/100 (${prioritas})\nRekomendasi AI: ${c.aiRecommendation}\n\n⏳ Menunggu keputusan HRD via email.`;\n\nconst hrdMessage =\n`<p>Halo Tim HRD,</p>\n<p>Ada pelamar baru yang sudah dianalisis oleh AI. Mohon review dan beri keputusan.</p>\n<table cellpadding=\"6\" style=\"border-collapse:collapse;font-family:Arial,sans-serif;font-size:14px\">\n<tr><td><b>ID Pelamar</b></td><td>${esc(c.applicantId)}</td></tr>\n<tr><td><b>Nama</b></td><td>${esc(c.name)}</td></tr>\n<tr><td><b>Email</b></td><td>${esc(c.email)}</td></tr>\n<tr><td><b>Divisi</b></td><td>${esc(c.division)}</td></tr>\n<tr><td><b>Jalur</b></td><td>${esc(c.track)}</td></tr>\n<tr><td><b>Skor AI</b></td><td><b>${esc(c.score)}/100</b> (${esc(prioritas)})</td></tr>\n<tr><td><b>Rekomendasi AI</b></td><td><b>${esc(c.aiRecommendation)}</b></td></tr>\n<tr><td><b>Ringkasan</b></td><td>${br(c.summary)}</td></tr>\n<tr><td><b>Kelebihan</b></td><td>${br(c.strengths)}</td></tr>\n<tr><td><b>Kekurangan</b></td><td>${br(c.weaknesses)}</td></tr>\n<tr><td><b>Saran pertanyaan wawancara</b></td><td>${br(c.interviewQuestions)}</td></tr>\n<tr><td><b>CV (Google Drive)</b></td><td><a href=\"${esc(c.cvLink)}\">Buka CV</a></td></tr>\n</table>\n<p>Jika disetujui, sistem otomatis menjadwalkan interview dan mengirim undangan ke pelamar. Jika ditolak, pelamar menerima email penolakan.</p>`;\n\nreturn [{ json: { ...c, prioritas, telegramMessage, hrdMessage } }];"
+      },
+      "id": "8d2cf1ae-e917-4f7a-a80a-e423c12315c7",
+      "name": "Code (Build HRD Approval Message)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3648,
+        288
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.email }}",
+        "subject": "={{ 'Lamaran Anda untuk divisi ' + $json.division + ' telah kami terima' }}",
+        "message": "=<p>Yth. {{ $json.name }},</p><p>Terima kasih telah melamar di divisi <b>{{ $json.division }}</b> ({{ $json.track }}) di {{ $json.companyName }}. Lamaran dan CV Anda sudah kami terima dan sedang ditinjau oleh tim HRD.</p><p>Kami akan menginformasikan status lamaran Anda melalui email ini.</p><p>Salam,<br>Tim HRD {{ $json.companyName }}</p>",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "81f131eb-e9b5-4e4d-8028-b304c6cc8aba",
+      "name": "Gmail (Konfirmasi ke Pelamar)",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        3872,
+        288
+      ],
+      "webhookId": "3a2de130-88cb-4bb2-b55d-070aea63a632",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "V2QczSZgR4o6A0W8",
+          "name": "Gmail account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "7391328305",
+        "text": "={{ String($('Code (Build HRD Approval Message)').first().json.telegramMessage).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;') }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "id": "9a37e16a-a89a-4bee-a27d-8296af6e48c0",
+      "name": "Telegram (Pengajuan Baru ke HRD)",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        4096,
+        288
+      ],
+      "webhookId": "4de8c829-e9a6-4072-ad09-92455a6f700a",
+      "credentials": {
+        "telegramApi": {
+          "id": "5kOHwNeo8Zu0OttH",
+          "name": "Telegram account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "sendAndWait",
+        "sendTo": "={{ $('Code (Build HRD Approval Message)').first().json.hrdEmail }}",
+        "subject": "={{ '[Review CV] ' + $('Code (Build HRD Approval Message)').first().json.name + ' - ' + $('Code (Build HRD Approval Message)').first().json.division + ' (Skor AI: ' + $('Code (Build HRD Approval Message)').first().json.score + ')' }}",
+        "message": "={{ $('Code (Build HRD Approval Message)').first().json.hrdMessage }}",
+        "approvalOptions": {
+          "values": {
+            "approvalType": "double",
+            "approveLabel": "✅ Setujui",
+            "disapproveLabel": "❌ Tolak"
+          }
+        },
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "ae5f8c1a-7239-473b-b236-3bd6ab4c7922",
+      "name": "Gmail (Email ke HRD Approve / Tolak)",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        4320,
+        288
+      ],
+      "webhookId": "b37e53ae-0deb-43e7-9e35-74deb5e332fc",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "V2QczSZgR4o6A0W8",
+          "name": "Gmail account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "13b14663-ecc1-4dbb-af03-c140ba98ce65",
+              "leftValue": "={{ $json.data.approved }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "d10982d5-6b62-4153-a6d0-cf3103e65618",
+      "name": "IF HRD Menyetujui?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        4544,
+        288
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Form Trigger (Candidate Submission)": {
+      "main": [
+        [
+          {
+            "node": "Google Drive (Save Uploaded CV)",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Extract from File (PDF Text)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Drive (Save Uploaded CV)": {
+      "main": [
+        [
+          {
+            "node": "Merge (CV File + Text)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File (PDF Text)": {
+      "main": [
+        [
+          {
+            "node": "Merge (CV File + Text)",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge (CV File + Text)": {
+      "main": [
+        [
+          {
+            "node": "Code (Prepare Applicant Data)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code (Prepare Applicant Data)": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets (Check Quota & Headcount)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets (Check Quota & Headcount)": {
+      "main": [
+        [
+          {
+            "node": "Code (Evaluate Quota)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code (Evaluate Quota)": {
+      "main": [
+        [
+          {
+            "node": "IF Quota Available",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF Quota Available": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets (Get Job Description)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Gmail (Quota Full Notice)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets (Get Job Description)": {
+      "main": [
+        [
+          {
+            "node": "Code (Build Evaluation Context)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code (Build Evaluation Context)": {
+      "main": [
+        [
+          {
+            "node": "AI Agent (Gemini CV Evaluator)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model (Evaluator)": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent (Gemini CV Evaluator)",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent (Gemini CV Evaluator)": {
+      "main": [
+        [
+          {
+            "node": "Code (Parse JSON Score & Track)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code (Parse JSON Score & Track)": {
+      "main": [
+        [
+          {
+            "node": "AI Agent (Gemini Q&A Generator)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model (Q&A)": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent (Gemini Q&A Generator)",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent (Gemini Q&A Generator)": {
+      "main": [
+        [
+          {
+            "node": "Code (Compile Applicant Record)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code (Compile Applicant Record)": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets (Save Applicant Master)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets (Save Applicant Master)": {
+      "main": [
+        [
+          {
+            "node": "Code (Attach Record ID)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code (Attach Record ID)": {
+      "main": [
+        [
+          {
+            "node": "IF Top Tier Candidate",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Code (Build HRD Approval Message)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF Top Tier Candidate": {
+      "main": [
+        [
+          {
+            "node": "Telegram (Top Tier Alert)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code (Build Slot Window)": {
+      "main": [
+        [
+          {
+            "node": "Google Calendar (Check Availability)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Calendar (Check Availability)": {
+      "main": [
+        [
+          {
+            "node": "Code (Slot Scheduler Logic)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code (Slot Scheduler Logic)": {
+      "main": [
+        [
+          {
+            "node": "Google Calendar (Create Event)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Calendar (Create Event)": {
+      "main": [
+        [
+          {
+            "node": "Gmail (Send Interview Invite)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail (Send Interview Invite)": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets (Update Status Interview)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets (Update Status Interview)": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets (Metrics Analytics)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model (Rejection)": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent (Draft Rejection)",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent (Draft Rejection)": {
+      "main": [
+        [
+          {
+            "node": "Gmail (Send Rejection Email)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail (Send Rejection Email)": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets (Update Status Rejected)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets (Update Status Rejected)": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets (Metrics Analytics)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Error Trigger Handler": {
+      "main": [
+        [
+          {
+            "node": "Telegram (Error Alert)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code (Build HRD Approval Message)": {
+      "main": [
+        [
+          {
+            "node": "Gmail (Konfirmasi ke Pelamar)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail (Konfirmasi ke Pelamar)": {
+      "main": [
+        [
+          {
+            "node": "Telegram (Pengajuan Baru ke HRD)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram (Pengajuan Baru ke HRD)": {
+      "main": [
+        [
+          {
+            "node": "Gmail (Email ke HRD Approve / Tolak)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail (Email ke HRD Approve / Tolak)": {
+      "main": [
+        [
+          {
+            "node": "IF HRD Menyetujui?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF HRD Menyetujui?": {
+      "main": [
+        [
+          {
+            "node": "Code (Build Slot Window)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "AI Agent (Draft Rejection)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "324c57a0-3da1-49bc-b98b-cbc5e95da5cc",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "dc96f10ae7dc95d3c138575ba243a0a167923dbcb524841d451aadf9135d5fb3"
+  },
+  "nodeGroups": [],
+  "id": "x7r7dBkZstl32vwn",
+  "tags": []
+}

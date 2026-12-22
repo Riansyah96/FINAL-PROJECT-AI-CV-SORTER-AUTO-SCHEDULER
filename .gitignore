@@ -1,0 +1,5 @@
+- CREDENTIALS/
+CREDENTIALS/
+*.env
+*client_secret*.json
+*credentials*.json
